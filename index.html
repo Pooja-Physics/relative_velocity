@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relative Velocity — Grade 9 Physics | UAE MoE</title>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --navy:#071E42;--navy2:#1A3A6B;--navy3:#1B4190;
+      --gold:#C8A040;--gold2:#E4C060;
+      --bg:#F2F6FD;--card:#ffffff;--border:#DDE8F8;
+      --text:#071E42;--text2:#3B5090;--text3:#7A8FB0;
+      --ok:#16A34A;--ok-bg:#F0FDF4;--ok-border:#BBF7D0;
+      --err:#DC2626;--err-bg:#FFF1F1;--err-border:#FECACA;
+      --shadow:0 2px 20px rgba(7,30,66,.09);
+      --shadow-lg:0 8px 40px rgba(7,30,66,.15);
+    }
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+    h1,h2,h3,h4,.sora{font-family:'Sora',sans-serif}
+    sub{font-size:.72em;line-height:1}
+
+    /* ENTRY */
+    #entry{min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 55%,#2A52A8 100%);
+      padding:2rem;position:relative;overflow:hidden}
+    #entry::before{content:'';position:absolute;width:700px;height:700px;
+      background:radial-gradient(circle,rgba(200,160,64,.13) 0%,transparent 70%);
+      top:-200px;right:-150px;border-radius:50%;pointer-events:none}
+    .entry-card{background:rgba(255,255,255,.07);backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,.14);border-radius:24px;
+      padding:3rem 3.5rem;max-width:500px;width:100%;position:relative;z-index:1}
+    .flag-svg{display:block;margin:0 auto 1.2rem;border-radius:7px;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+    .entry-card h1{color:#fff;font-size:2rem;font-weight:800;text-align:center;line-height:1.15}
+    .entry-card h1 span{color:var(--gold2)}
+    .entry-card .sub{color:rgba(255,255,255,.6);text-align:center;font-size:.9rem;margin:.4rem 0 2rem}
+    .fg{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.1rem}
+    .fg label{color:rgba(255,255,255,.8);font-size:.88rem;font-weight:500}
+    .fg input,.fg select{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.22);
+      border-radius:11px;padding:.8rem 1rem;color:#fff;font-family:'DM Sans',sans-serif;
+      font-size:1rem;outline:none;transition:border-color .2s,background .2s;width:100%}
+    .fg input::placeholder{color:rgba(255,255,255,.38)}
+    .fg input:focus,.fg select:focus{border-color:var(--gold2);background:rgba(255,255,255,.17)}
+    .fg select option{background:var(--navy2);color:#fff}
+    .err-msg{color:#FCA5A5;font-size:.82rem;margin-top:.3rem;display:none}
+    .btn-start{width:100%;margin-top:.5rem;background:linear-gradient(135deg,var(--gold),var(--gold2));
+      color:var(--navy);border:none;border-radius:12px;padding:1rem;
+      font-family:'Sora',sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;
+      transition:transform .2s,box-shadow .2s}
+    .btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(200,160,64,.45)}
+
+    /* TOP BAR */
+    #lesson{display:none}
+    .topbar{background:var(--navy);color:#fff;padding:.75rem 2rem;
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;
+      position:sticky;top:0;z-index:100;box-shadow:0 2px 14px rgba(7,30,66,.18)}
+    .topbar .sname{font-family:'Sora',sans-serif;font-size:.92rem;font-weight:600}
+    .topbar .sname em{color:var(--gold2);font-style:normal}
+    .pills{display:flex;gap:.35rem}
+    .pill{width:34px;height:8px;border-radius:4px;background:rgba(255,255,255,.18);transition:background .3s}
+    .pill.done{background:var(--gold)}
+    .pill.active{background:rgba(200,160,64,.5)}
+    .score-badge{font-family:'Sora',sans-serif;font-size:.82rem;font-weight:600;
+      background:rgba(255,255,255,.1);border-radius:20px;padding:.28rem .8rem}
+
+    /* SECTION CARD */
+    .wrap{max-width:880px;margin:0 auto;padding:2rem 1.5rem 5rem}
+    .sec-card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);
+      border:1px solid var(--border);margin-bottom:2rem;overflow:hidden;
+      animation:slideUp .4s ease}
+    @keyframes slideUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+    .sec-head{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);
+      padding:1.4rem 2rem;display:flex;align-items:center;gap:1rem}
+    .sec-num{background:var(--gold);color:var(--navy);font-family:'Sora',sans-serif;
+      font-weight:800;font-size:1.1rem;width:42px;height:42px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .sec-head-txt h2{color:#fff;font-size:1.25rem;font-weight:700}
+    .sec-head-txt p{color:rgba(255,255,255,.58);font-size:.82rem;margin-top:.15rem}
+    .sec-body{padding:2rem}
+    .prose{color:var(--text2);font-size:.97rem;line-height:1.75}
+    .prose p+p{margin-top:.7rem}
+    .prose strong{color:var(--text);font-weight:600}
+
+    .kc{background:#EEF4FF;border:1.5px solid #C0D4FF;border-radius:14px;padding:1.3rem 1.5rem;margin:1.4rem 0}
+    .kc h3{font-family:'Sora',sans-serif;font-size:.95rem;color:var(--navy3);margin-bottom:.6rem}
+
+    .uae-fact{background:linear-gradient(135deg,#FEF6E0,#FFFBF0);
+      border:1.5px solid var(--gold);border-left:5px solid var(--gold);
+      border-radius:13px;padding:1.2rem 1.4rem;margin:1.4rem 0;display:flex;gap:1rem}
+    .fact-icon{font-size:1.8rem;flex-shrink:0;line-height:1}
+    .fact-lbl{font-family:'Sora',sans-serif;font-weight:700;color:var(--gold);
+      font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.35rem}
+    .fact-txt{font-size:.93rem;color:var(--text2);line-height:1.65}
+
+    .fbox{background:var(--navy);border-radius:14px;padding:1.5rem;margin:1.4rem 0;text-align:center}
+    .fbox .f{font-family:'Sora',sans-serif;font-size:1.5rem;font-weight:800;color:var(--gold2)}
+    .fbox .fn{color:rgba(255,255,255,.55);font-size:.82rem;margin-top:.5rem}
+
+    .eg{background:#EEF4FF;border-left:4px solid var(--navy3);border-radius:10px;
+      padding:1.1rem 1.3rem;margin:1.2rem 0}
+    .eg strong{display:block;font-family:'Sora',sans-serif;font-size:.78rem;
+      color:var(--navy3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem}
+
+    .blist{list-style:none;display:flex;flex-direction:column;gap:.55rem;margin:1rem 0}
+    .blist li{display:flex;gap:.7rem;font-size:.94rem;color:var(--text2)}
+    .blist li::before{content:'→';color:var(--navy3);font-weight:700;flex-shrink:0;margin-top:.05rem}
+
+    /* ANIMATIONS */
+    .anim-wrap{border-radius:13px;overflow:hidden;background:#F0F5FF;border:1px solid var(--border);margin:1.4rem 0}
+    .anim-wrap canvas{display:block;width:100%}
+    .anim-ctrl{display:flex;align-items:center;gap:.5rem;padding:.7rem 1rem;
+      background:#EAF0FC;border-top:1px solid var(--border);flex-wrap:wrap}
+    .btn-a{background:var(--navy);color:#fff;border:none;border-radius:8px;
+      padding:.38rem 1rem;font-family:'DM Sans',sans-serif;font-size:.83rem;cursor:pointer;transition:background .2s}
+    .btn-a:hover{background:var(--navy3)}
+    .btn-a.on{background:var(--gold);color:var(--navy);font-weight:700}
+    .ctrl-lbl{font-size:.82rem;color:var(--text3)}
+
+    /* CALCULATOR */
+    .calc{background:var(--navy);border-radius:16px;padding:1.8rem;margin:1.4rem 0}
+    .calc h4{color:var(--gold2);font-family:'Sora',sans-serif;font-size:.95rem;font-weight:700;text-align:center;margin-bottom:1.2rem}
+    .calc-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+    .ci{display:flex;flex-direction:column;gap:.35rem}
+    .ci .vl{color:var(--gold2);font-family:'Sora',sans-serif;font-weight:800;font-size:1.1rem}
+    .ci label{color:rgba(255,255,255,.62);font-size:.82rem}
+    .ci input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}
+    .ci .vnum{color:#fff;font-family:'Sora',sans-serif;font-weight:600;text-align:center;font-size:.95rem}
+    .calc-result{background:rgba(255,255,255,.07);border:1px solid rgba(200,160,64,.3);
+      border-radius:12px;padding:1.1rem;text-align:center}
+    .calc-result .rl{color:rgba(255,255,255,.5);font-size:.82rem;margin-bottom:.3rem}
+    .calc-result .rv{font-family:'Sora',sans-serif;font-size:2.2rem;font-weight:800;color:var(--gold2)}
+    .calc-result .rf{color:rgba(255,255,255,.4);font-size:.78rem;margin-top:.3rem}
+
+    /* QUIZ */
+    .quiz-sec{border-top:2px solid var(--border);margin-top:2rem;padding-top:1.8rem}
+    .quiz-ttl{font-family:'Sora',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:1.4rem}
+    .qcard{border:1.5px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:1.1rem;transition:border-color .3s,background .3s}
+    .qcard.ok{border-color:var(--ok);background:var(--ok-bg)}
+    .qcard.ng{border-color:var(--err);background:var(--err-bg)}
+    .qnum{font-family:'Sora',sans-serif;font-weight:700;font-size:.76rem;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+    .qtxt{font-weight:500;font-size:.97rem;margin-bottom:.9rem;line-height:1.55}
+    .opts{display:flex;flex-direction:column;gap:.5rem}
+    .opt{display:flex;align-items:center;gap:.8rem;padding:.65rem 1rem;
+      border:1.5px solid var(--border);border-radius:10px;cursor:pointer;
+      transition:border-color .15s,background .15s;font-size:.94rem}
+    .opt:hover:not(.dis){border-color:var(--navy3);background:#EEF4FF}
+    .opt .ol{width:28px;height:28px;border-radius:8px;background:var(--bg);border:1.5px solid var(--border);
+      display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;
+      font-weight:700;font-size:.78rem;color:var(--text2);flex-shrink:0;transition:all .2s}
+    .opt.sel .ol{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .opt.c .ol{background:var(--ok);color:#fff;border-color:var(--ok)}
+    .opt.c{border-color:var(--ok);background:var(--ok-bg)}
+    .opt.w .ol{background:var(--err);color:#fff;border-color:var(--err)}
+    .opt.w{border-color:var(--err);background:var(--err-bg)}
+    .opt.dis{cursor:default}
+    .fb{margin-top:.7rem;padding:.7rem 1rem;border-radius:8px;font-size:.86rem;line-height:1.55;display:none}
+    .fb.show{display:block}
+    .fb.ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-border)}
+    .fb.ng{background:var(--err-bg);color:var(--err);border:1px solid var(--err-border)}
+    .sec-score{background:var(--navy);border-radius:12px;padding:1rem 1.5rem;text-align:center;margin-top:1.4rem;display:none;color:#fff;font-size:.9rem}
+    .sec-score.show{display:block}
+    .sv{font-family:'Sora',sans-serif;font-size:2rem;font-weight:800;color:var(--gold2);margin:.3rem 0}
+    .btn-next{display:none;width:100%;margin-top:1rem;background:linear-gradient(135deg,var(--navy3),var(--navy2));
+      color:#fff;border:none;border-radius:12px;padding:.9rem;font-family:'Sora',sans-serif;
+      font-size:1rem;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s}
+    .btn-next.show{display:block}
+    .btn-next:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+
+    /* COMPLETION */
+    #completion{text-align:center;padding:3rem 1.5rem}
+    .comp-icon{font-size:5rem;animation:pop .5s ease}
+    @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+    .comp-h{font-family:'Sora',sans-serif;font-size:2.1rem;color:var(--navy);margin:.6rem 0 .3rem}
+    .final-card{background:linear-gradient(135deg,var(--navy),var(--navy2));
+      border-radius:20px;padding:2rem;max-width:380px;margin:1.8rem auto;color:#fff}
+    .final-card .fb-big{font-family:'Sora',sans-serif;font-size:4rem;font-weight:800;color:var(--gold2)}
+    .sbreak{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;max-width:580px;margin:1.5rem auto}
+    .si{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center}
+    .si-lbl{font-size:.77rem;color:var(--text3);margin-bottom:.3rem}
+    .si-v{font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;color:var(--navy)}
+
+    /* TEACHER BTN */
+    #t-btn{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--navy);
+      color:#fff;border:2px solid var(--gold);border-radius:40px;
+      padding:.55rem 1.2rem;font-family:'Sora',sans-serif;font-size:.83rem;
+      font-weight:600;cursor:pointer;z-index:998;display:flex;align-items:center;gap:.4rem;
+      box-shadow:var(--shadow-lg);transition:all .2s}
+    #t-btn:hover{background:var(--navy2);transform:translateY(-2px)}
+
+    /* TEACHER MODAL */
+    #t-modal-bg{display:none;position:fixed;inset:0;background:rgba(7,30,66,.82);
+      backdrop-filter:blur(8px);z-index:1000;align-items:center;justify-content:center}
+    #t-modal-bg.on{display:flex}
+    .t-modal{background:var(--card);border-radius:22px;padding:2.5rem;width:min(440px,95vw);
+      box-shadow:var(--shadow-lg);position:relative}
+    .t-modal h2{font-family:'Sora',sans-serif;margin-bottom:.3rem}
+    .t-modal p{color:var(--text3);font-size:.88rem;margin-bottom:1.4rem}
+    .t-modal input{width:100%;border:1.5px solid var(--border);border-radius:10px;
+      padding:.8rem 1rem;font-family:'DM Sans',sans-serif;font-size:1rem;outline:none;
+      color:var(--text);background:var(--bg);transition:border-color .2s}
+    .t-modal input:focus{border-color:var(--navy3)}
+    .t-pwd-err{color:var(--err);font-size:.82rem;margin-top:.5rem;display:none}
+    .btn-access{width:100%;margin-top:1rem;background:var(--navy);color:#fff;
+      border:none;border-radius:11px;padding:.9rem;font-family:'Sora',sans-serif;
+      font-size:1rem;font-weight:700;cursor:pointer;transition:background .2s}
+    .btn-access:hover{background:var(--navy2)}
+    .m-close{position:absolute;top:1rem;right:1rem;background:var(--bg);
+      border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;
+      color:var(--text3);font-size:1rem;display:flex;align-items:center;justify-content:center}
+
+    /* DASHBOARD */
+    #dash{display:none;position:fixed;inset:0;background:var(--bg);z-index:1001;overflow-y:auto}
+    #dash.on{display:block}
+    .dash-hd{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;
+      padding:1.4rem 2rem;display:flex;align-items:center;justify-content:space-between;
+      position:sticky;top:0;z-index:10;box-shadow:0 2px 14px rgba(7,30,66,.2)}
+    .dash-hd h1{font-size:1.2rem;font-weight:700}
+    .dash-hd h1 span{color:var(--gold2)}
+    .dash-hd p{color:rgba(255,255,255,.5);font-size:.78rem;margin-top:.15rem}
+    .btn-dash-close{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);
+      border-radius:8px;padding:.4rem 1rem;cursor:pointer;font-family:'DM Sans',sans-serif;
+      font-size:.83rem;transition:background .2s}
+    .btn-dash-close:hover{background:rgba(255,255,255,.22)}
+    .dash-body{max-width:1200px;margin:0 auto;padding:2rem 1.5rem}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+    .stat-c{background:var(--card);border-radius:14px;padding:1.2rem 1.5rem;border:1px solid var(--border);box-shadow:var(--shadow)}
+    .stat-c .sl{font-size:.76rem;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+    .stat-c .sv2{font-family:'Sora',sans-serif;font-size:2.2rem;font-weight:800;color:var(--navy)}
+    .t-tbl{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow)}
+    .tbl-hd{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.5rem;border-bottom:1px solid var(--border)}
+    .tbl-hd h3{font-family:'Sora',sans-serif;font-size:.98rem;font-weight:700}
+    .live-dot{background:#DCFCE7;color:var(--ok);border:1px solid var(--ok-border);
+      border-radius:20px;padding:.18rem .7rem;font-size:.73rem;font-weight:600;
+      display:flex;align-items:center;gap:.35rem}
+    .live-dot::before{content:'●';animation:blink 1.5s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+    table{width:100%;border-collapse:collapse;font-size:.88rem}
+    th{background:#F5F8FF;padding:.75rem 1rem;text-align:left;font-family:'Sora',sans-serif;
+      font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+      color:var(--text3);border-bottom:1px solid var(--border)}
+    td{padding:.85rem 1rem;border-bottom:1px solid var(--border);vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:#F8FAFF}
+    .prog-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;min-width:60px}
+    .prog-fill{height:100%;background:linear-gradient(90deg,var(--navy3),var(--gold));border-radius:4px;transition:width .5s}
+    .badge-done{background:#DCFCE7;color:var(--ok);border-radius:20px;padding:.14rem .65rem;font-size:.72rem;font-weight:700}
+    .badge-ip{background:#FEF9C3;color:#A16207;border-radius:20px;padding:.14rem .65rem;font-size:.72rem;font-weight:700}
+    .btn-del{background:#FEF2F2;color:var(--err);border:1px solid var(--err-border);
+      border-radius:7px;padding:.28rem .7rem;cursor:pointer;font-size:.78rem;
+      font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap}
+    .btn-del:hover{background:var(--err);color:#fff}
+    .empty-row td{text-align:center;padding:2.5rem;color:var(--text3);font-size:.9rem}
+
+    @media(max-width:640px){
+      .entry-card{padding:2rem 1.5rem}
+      .sec-body{padding:1.2rem}
+      .calc-row{grid-template-columns:1fr}
+      .stats-row{grid-template-columns:repeat(2,1fr)}
+      table{font-size:.78rem}
+      th,td{padding:.6rem .7rem}
+      .sbreak{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ ENTRY SCREEN ═══ -->
+<div id="entry">
+  <div class="entry-card">
+    <svg class="flag-svg" width="84" height="54" viewBox="0 0 84 54">
+      <rect width="24" height="54" fill="#CE1126"/>
+      <rect x="24" y="0"  width="60" height="18" fill="#009E49"/>
+      <rect x="24" y="18" width="60" height="18" fill="#FFFFFF"/>
+      <rect x="24" y="36" width="60" height="18" fill="#000000"/>
+    </svg>
+    <h1>Relative <span>Velocity</span></h1>
+    <p class="sub">Grade 9 Physics · UAE MoE Curriculum</p>
+    <div class="fg">
+      <label>Your Full Name</label>
+      <input id="sname" type="text" placeholder="e.g. Fatima Al Rashidi" autocomplete="off">
+      <div class="err-msg" id="err-name">Please enter your name.</div>
+    </div>
+    <div class="fg">
+      <label>Your Class</label>
+      <input id="sclass" type="text" placeholder="e.g. 9A" autocomplete="off">
+      <div class="err-msg" id="err-class">Please enter your class.</div>
+    </div>
+    <button class="btn-start" onclick="startLesson()">Start Lesson 🚀</button>
+  </div>
+</div>
+
+<!-- ═══ LESSON ═══ -->
+<div id="lesson">
+  <div class="topbar">
+    <div class="sname">👤 <em id="d-name">Student</em> · <em id="d-class">Class</em></div>
+    <div class="pills">
+      <div class="pill" id="p1"></div>
+      <div class="pill" id="p2"></div>
+      <div class="pill" id="p3"></div>
+      <div class="pill" id="p4"></div>
+    </div>
+    <div class="score-badge">⭐ <span id="tot-score">0</span> / 13</div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- ══ SECTION 1 ══ -->
+    <div class="sec-card" id="s1">
+      <div class="sec-head">
+        <div class="sec-num">1</div>
+        <div class="sec-head-txt">
+          <h2>Frame of Reference</h2>
+          <p>Objective 1: Define a frame of reference</p>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="prose">
+          <p>A <strong>frame of reference</strong> is a coordinate system with a chosen origin point — a fixed viewpoint — from which an observer measures positions, distances, and describes the motion of objects around them.</p>
+          <p>Think of it as the <strong>"camera angle"</strong> from which you watch physics happen. Shift the camera, and everything looks different — yet both views are equally correct!</p>
+        </div>
+        <div class="kc">
+          <h3>💡 Key Definition</h3>
+          <p><strong>Frame of Reference</strong> — A coordinate system attached to an observer. The observer considers themselves stationary within their own frame. Different frames can yield completely different descriptions of the same motion — and all are valid.</p>
+        </div>
+        <div class="uae-fact">
+          <div class="fact-icon">🖼️</div>
+          <div>
+            <div class="fact-lbl">🇦🇪 UAE Fact — The Dubai Frame</div>
+            <div class="fact-txt">The <strong>Dubai Frame</strong> is a 150-metre towering structure that presents two entirely different perspectives of Dubai: old Dubai heritage on one side, and gleaming modern skyline on the other — just like two reference frames showing the same city from different viewpoints. Both views are real. In physics, both reference frames are equally valid!</div>
+          </div>
+        </div>
+        <div class="anim-wrap">
+          <canvas id="c1" height="190"></canvas>
+          <div class="anim-ctrl">
+            <button class="btn-a on" id="b-gnd" onclick="setFrame1('ground')">🌍 Ground Frame</button>
+            <button class="btn-a" id="b-trn" onclick="setFrame1('train')">🚇 Train Frame</button>
+          </div>
+        </div>
+        <ul class="blist">
+          <li>In the <strong>ground frame</strong>: a passenger seated in the Dubai Metro moves at 90 km/h east.</li>
+          <li>In the <strong>train frame</strong>: that same passenger is completely stationary — 0 km/h relative to the train.</li>
+          <li>From the <strong>Sun's frame</strong>: both passenger and train travel at ~30 km/s with Earth's orbit!</li>
+        </ul>
+        <div class="eg">
+          <strong>🔭 Think About It</strong>
+          A student sits still at her desk in Al Rashidiya Secondary Girls School. She is stationary in the classroom's reference frame. But from a GPS satellite's reference frame, she is moving at approximately <strong>500 m/s</strong> (Earth's rotation speed at this latitude in the UAE). Both descriptions are correct — different frames, different measurements!
+        </div>
+
+        <!-- QUIZ 1 -->
+        <div class="quiz-sec">
+          <div class="quiz-ttl">✏️ Concept Check — Frame of Reference</div>
+          <div class="qcard" id="q1_1">
+            <div class="qnum">Question 1 of 3</div>
+            <div class="qtxt">Which of the following is the best definition of a frame of reference?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(1,1,'A')"><div class="ol">A</div>The speed of the fastest object in a system</div>
+              <div class="opt" onclick="ans(1,1,'B')"><div class="ol">B</div>A coordinate system with a chosen origin from which an observer measures positions and describes motion</div>
+              <div class="opt" onclick="ans(1,1,'C')"><div class="ol">C</div>The direction in which an object is travelling</div>
+              <div class="opt" onclick="ans(1,1,'D')"><div class="ol">D</div>The total mass of all objects in a scene</div>
+            </div>
+            <div class="fb" id="f1_1"></div>
+          </div>
+          <div class="qcard" id="q1_2">
+            <div class="qnum">Question 2 of 3</div>
+            <div class="qtxt">You are sitting (not walking) on a Dubai Metro train travelling at <strong>90 km/h east</strong>. Your friend watches from the platform. What is your velocity according to your friend?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(1,2,'A')"><div class="ol">A</div>0 km/h — you are sitting still, so you are not moving</div>
+              <div class="opt" onclick="ans(1,2,'B')"><div class="ol">B</div>45 km/h east — half the train's speed</div>
+              <div class="opt" onclick="ans(1,2,'C')"><div class="ol">C</div>90 km/h east — you move at the same speed as the train</div>
+              <div class="opt" onclick="ans(1,2,'D')"><div class="ol">D</div>180 km/h east — double the train's speed</div>
+            </div>
+            <div class="fb" id="f1_2"></div>
+          </div>
+          <div class="qcard" id="q1_3">
+            <div class="qnum">Question 3 of 3</div>
+            <div class="qtxt">A book rests on a desk in a UAE school. From which observer's reference frame would the book appear to be <em>moving</em>?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(1,3,'A')"><div class="ol">A</div>A student sitting at the same desk</div>
+              <div class="opt" onclick="ans(1,3,'B')"><div class="ol">B</div>The teacher standing stationary in the classroom</div>
+              <div class="opt" onclick="ans(1,3,'C')"><div class="ol">C</div>Another book resting on the same desk</div>
+              <div class="opt" onclick="ans(1,3,'D')"><div class="ol">D</div>A satellite orbiting Earth at 7,000 km/h</div>
+            </div>
+            <div class="fb" id="f1_3"></div>
+          </div>
+          <div class="sec-score" id="ss1"><div>Section 1 Score</div><div class="sv" id="sv1">— / 3</div></div>
+          <button class="btn-next" id="nx1" onclick="nextSec(2)">Continue to Section 2 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SECTION 2 ══ -->
+    <div class="sec-card" id="s2" style="display:none">
+      <div class="sec-head">
+        <div class="sec-num">2</div>
+        <div class="sec-head-txt">
+          <h2>Velocity in Different Frames</h2>
+          <p>Objective 2: Describe velocity in different reference frames</p>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="prose">
+          <p>The <strong>velocity of an object is always measured relative to a chosen reference frame</strong>. There is no single "absolute" velocity — every measurement depends on who is observing and from where.</p>
+          <p>When an observer is inside a moving frame (such as a train or aircraft), objects within that frame appear stationary. But from outside that frame, those same objects appear to be moving at the frame's full speed.</p>
+        </div>
+        <div class="kc">
+          <h3>💡 Key Idea</h3>
+          <p>When you say an object moves at 10 m/s, you always mean: <em>10 m/s relative to something.</em> There is no velocity without a reference frame. Same direction as the frame → velocities <strong>add</strong>. Opposite direction → magnitudes <strong>subtract</strong>.</p>
+        </div>
+        <div class="uae-fact">
+          <div class="fact-icon">🚇</div>
+          <div>
+            <div class="fact-lbl">🇦🇪 UAE Fact — Dubai Metro</div>
+            <div class="fact-txt">The <strong>Dubai Metro</strong> travels at up to 90 km/h. A student sitting still inside is moving at <strong>90 km/h</strong> relative to the ground, but is <strong>0 km/h</strong> relative to the train. If she walks forward at 2 km/h inside the train, she moves at <strong>92 km/h</strong> relative to the ground — but only <strong>2 km/h</strong> relative to the train!</div>
+          </div>
+        </div>
+        <div class="anim-wrap">
+          <canvas id="c2" height="190"></canvas>
+          <div class="anim-ctrl">
+            <span class="ctrl-lbl">Passenger walking speed (relative to train):</span>
+            <input type="range" id="ws" min="-5" max="5" value="2" oninput="upWalk()" style="width:110px;accent-color:var(--navy)">
+            <span id="wd" style="font-family:Sora,sans-serif;font-weight:700;font-size:.88rem;color:var(--navy)">+2 m/s</span>
+          </div>
+        </div>
+        <div class="eg">
+          <strong>📐 Worked Example — Dubai Creek Dhow</strong>
+          A ball rolls at <strong>3 m/s east</strong> on the deck of a traditional dhow boat sailing at <strong>5 m/s east</strong> along Dubai Creek.<br><br>
+          • Velocity of ball relative to the <em>boat</em>: <strong>3 m/s east</strong><br>
+          • Velocity of ball relative to the <em>shore</em>: 3 + 5 = <strong>8 m/s east</strong>
+        </div>
+        <ul class="blist">
+          <li>Velocity is <strong>always relative</strong> — there is no absolute velocity.</li>
+          <li><strong>Same direction as frame:</strong> velocities add together.</li>
+          <li><strong>Opposite direction to frame:</strong> velocity magnitude is reduced.</li>
+        </ul>
+
+        <!-- QUIZ 2 -->
+        <div class="quiz-sec">
+          <div class="quiz-ttl">✏️ Concept Check — Velocity in Different Frames</div>
+          <div class="qcard" id="q2_1">
+            <div class="qnum">Question 1 of 3</div>
+            <div class="qtxt">A flight attendant walks at <strong>3 m/s east</strong> along the aisle of an Emirates aircraft flying at <strong>250 m/s east</strong> relative to the ground. What is the flight attendant's velocity relative to the ground?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(2,1,'A')"><div class="ol">A</div>247 m/s east</div>
+              <div class="opt" onclick="ans(2,1,'B')"><div class="ol">B</div>250 m/s east</div>
+              <div class="opt" onclick="ans(2,1,'C')"><div class="ol">C</div>253 m/s east</div>
+              <div class="opt" onclick="ans(2,1,'D')"><div class="ol">D</div>3 m/s east</div>
+            </div>
+            <div class="fb" id="f2_1"></div>
+          </div>
+          <div class="qcard" id="q2_2">
+            <div class="qnum">Question 2 of 3</div>
+            <div class="qtxt">A traditional UAE dhow moves at <strong>8 m/s east</strong> relative to the river water. The water current flows at <strong>2 m/s east</strong> relative to the ground. What is the dhow's speed relative to the ground?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(2,2,'A')"><div class="ol">A</div>6 m/s east</div>
+              <div class="opt" onclick="ans(2,2,'B')"><div class="ol">B</div>8 m/s east</div>
+              <div class="opt" onclick="ans(2,2,'C')"><div class="ol">C</div>10 m/s east</div>
+              <div class="opt" onclick="ans(2,2,'D')"><div class="ol">D</div>2 m/s east</div>
+            </div>
+            <div class="fb" id="f2_2"></div>
+          </div>
+          <div class="qcard" id="q2_3">
+            <div class="qnum">Question 3 of 3</div>
+            <div class="qtxt">A student sits still in a Dubai Metro car travelling at 75 km/h. From the student's own reference frame (inside the train), what is her velocity?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(2,3,'A')"><div class="ol">A</div>75 km/h — she always moves at 75 km/h regardless of frame</div>
+              <div class="opt" onclick="ans(2,3,'B')"><div class="ol">B</div>37.5 km/h — half the train speed</div>
+              <div class="opt" onclick="ans(2,3,'C')"><div class="ol">C</div>0 km/h — she is stationary relative to the train</div>
+              <div class="opt" onclick="ans(2,3,'D')"><div class="ol">D</div>150 km/h — double the train speed</div>
+            </div>
+            <div class="fb" id="f2_3"></div>
+          </div>
+          <div class="sec-score" id="ss2"><div>Section 2 Score</div><div class="sv" id="sv2">— / 3</div></div>
+          <button class="btn-next" id="nx2" onclick="nextSec(3)">Continue to Section 3 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SECTION 3 ══ -->
+    <div class="sec-card" id="s3" style="display:none">
+      <div class="sec-head">
+        <div class="sec-num">3</div>
+        <div class="sec-head-txt">
+          <h2>Relative Velocity</h2>
+          <p>Objective 3: Define relative velocity</p>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="prose">
+          <p><strong>Relative velocity</strong> is the velocity of one object as measured by an observer who is moving with another object. It tells you how fast Object A appears to move when viewed <em>from</em> Object B's frame of reference.</p>
+        </div>
+        <div class="kc">
+          <h3>💡 Key Definition</h3>
+          <p><strong>v<sub>A/B</sub></strong> = velocity of object A relative to object B<br>
+          (read: <em>"velocity of A with respect to B"</em>)</p><br>
+          <p><strong>Same direction:</strong> relative speed = difference of speeds (they seem slow relative to each other)<br>
+          <strong>Opposite directions:</strong> relative speed = sum of speeds (they approach/recede rapidly)</p>
+        </div>
+        <div class="uae-fact">
+          <div class="fact-icon">✈️</div>
+          <div>
+            <div class="fact-lbl">🇦🇪 UAE Fact — Emirates Airlines</div>
+            <div class="fact-txt">Emirates aircraft cruise at approximately <strong>900 km/h</strong>. When two planes fly <em>toward each other</em>, each pilot sees the other approaching at about <strong>1,800 km/h</strong> — that is their relative velocity! When two planes fly in the <em>same direction at the same speed</em>, the relative velocity is <strong>0 km/h</strong> — they appear perfectly stationary to each other even while both travel at 900 km/h relative to Earth.</div>
+          </div>
+        </div>
+        <div class="anim-wrap">
+          <canvas id="c3" height="190"></canvas>
+          <div class="anim-ctrl">
+            <button class="btn-a on" id="b-sm" onclick="setMode3('same')">Same Direction</button>
+            <button class="btn-a" id="b-op" onclick="setMode3('opp')">Opposite Directions</button>
+            <button class="btn-a" id="b-ct" onclick="setMode3('catch')">One Faster</button>
+          </div>
+        </div>
+        <div class="eg">
+          <strong>📐 Worked Example — Abu Dhabi Highway</strong>
+          Police Car A travels at <strong>140 km/h north</strong>. Police Car B travels at <strong>100 km/h north</strong> (same direction).<br><br>
+          • v<sub>A/B</sub> = 140 − 100 = <strong>+40 km/h north</strong> (Car A pulls ahead of B at 40 km/h)<br>
+          • v<sub>B/A</sub> = 100 − 140 = <strong>−40 km/h</strong> (= 40 km/h south relative to Car A)
+        </div>
+        <ul class="blist">
+          <li><strong>Same direction:</strong> v<sub>rel</sub> = v<sub>A</sub> − v<sub>B</sub> — objects appear slow relative to each other</li>
+          <li><strong>Opposite directions:</strong> v<sub>rel</sub> = v<sub>A</sub> + v<sub>B</sub> — they approach or recede very quickly</li>
+          <li><strong>Same speed, same direction:</strong> v<sub>rel</sub> = 0 — they appear completely stationary to each other</li>
+        </ul>
+
+        <!-- QUIZ 3 -->
+        <div class="quiz-sec">
+          <div class="quiz-ttl">✏️ Concept Check — Relative Velocity</div>
+          <div class="qcard" id="q3_1">
+            <div class="qnum">Question 1 of 3</div>
+            <div class="qtxt">Which statement correctly defines relative velocity?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(3,1,'A')"><div class="ol">A</div>The sum of the speeds of all moving objects in a system</div>
+              <div class="opt" onclick="ans(3,1,'B')"><div class="ol">B</div>The velocity of one object as measured from the reference frame of another moving object</div>
+              <div class="opt" onclick="ans(3,1,'C')"><div class="ol">C</div>The arithmetic average of two velocities</div>
+              <div class="opt" onclick="ans(3,1,'D')"><div class="ol">D</div>The velocity of the slowest object in a system</div>
+            </div>
+            <div class="fb" id="f3_1"></div>
+          </div>
+          <div class="qcard" id="q3_2">
+            <div class="qnum">Question 2 of 3</div>
+            <div class="qtxt">Two Etihad Airways planes fly in the <strong>same direction</strong>. Plane X travels at <strong>850 km/h</strong>, Plane Y at <strong>820 km/h</strong>. What is the velocity of Plane X relative to Plane Y?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(3,2,'A')"><div class="ol">A</div>1,670 km/h in the direction of travel</div>
+              <div class="opt" onclick="ans(3,2,'B')"><div class="ol">B</div>850 km/h in the direction of travel</div>
+              <div class="opt" onclick="ans(3,2,'C')"><div class="ol">C</div>30 km/h in the direction of travel</div>
+              <div class="opt" onclick="ans(3,2,'D')"><div class="ol">D</div>0 km/h — they don't move relative to each other</div>
+            </div>
+            <div class="fb" id="f3_2"></div>
+          </div>
+          <div class="qcard" id="q3_3">
+            <div class="qnum">Question 3 of 3</div>
+            <div class="qtxt">Two cars travel on a UAE highway <strong>toward each other</strong>. Car A: <strong>120 km/h north</strong>, Car B: <strong>100 km/h south</strong>. What is the magnitude of Car A's velocity relative to Car B?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(3,3,'A')"><div class="ol">A</div>20 km/h</div>
+              <div class="opt" onclick="ans(3,3,'B')"><div class="ol">B</div>100 km/h</div>
+              <div class="opt" onclick="ans(3,3,'C')"><div class="ol">C</div>120 km/h</div>
+              <div class="opt" onclick="ans(3,3,'D')"><div class="ol">D</div>220 km/h</div>
+            </div>
+            <div class="fb" id="f3_3"></div>
+          </div>
+          <div class="sec-score" id="ss3"><div>Section 3 Score</div><div class="sv" id="sv3">— / 3</div></div>
+          <button class="btn-next" id="nx3" onclick="nextSec(4)">Continue to Section 4 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SECTION 4 ══ -->
+    <div class="sec-card" id="s4" style="display:none">
+      <div class="sec-head">
+        <div class="sec-num">4</div>
+        <div class="sec-head-txt">
+          <h2>Calculating Relative Velocity</h2>
+          <p>Objective 4: Use v<sub>A/B</sub> + v<sub>B/C</sub> = v<sub>A/C</sub></p>
+        </div>
+      </div>
+      <div class="sec-body">
+        <div class="prose">
+          <p>We calculate relative velocity using <strong>vector addition</strong>. Label three entities: <strong>A</strong> (the object we track), <strong>B</strong> (the intermediate frame, e.g. a train or river), and <strong>C</strong> (the final reference frame — usually the ground).</p>
+        </div>
+        <div class="fbox">
+          <div class="f">v<sub style="color:#fff;font-size:.7em">A/C</sub> = v<sub style="color:#fff;font-size:.7em">A/B</sub> + v<sub style="color:#fff;font-size:.7em">B/C</sub></div>
+          <div class="fn">Velocity of A relative to C = Velocity of A relative to B + Velocity of B relative to C</div>
+        </div>
+        <div class="kc">
+          <h3>💡 Solving Steps</h3>
+          <p><strong>Step 1:</strong> Identify A (what you track), B (intermediate frame), C (final frame — usually ground).</p><br>
+          <p><strong>Step 2:</strong> Choose a positive direction (e.g. east = +). Assign negative sign to velocities in the opposite direction.</p><br>
+          <p><strong>Step 3:</strong> Substitute into the formula: v<sub>A/C</sub> = v<sub>A/B</sub> + v<sub>B/C</sub></p>
+        </div>
+        <div class="uae-fact">
+          <div class="fact-icon">🏗️</div>
+          <div>
+            <div class="fact-lbl">🇦🇪 UAE Fact — Burj Khalifa Elevator</div>
+            <div class="fact-txt">The Burj Khalifa's high-speed elevators travel at <strong>10 m/s upward (B relative to C)</strong>. If a visitor (A) jumps upward at <strong>0.5 m/s relative to the elevator (A/B)</strong>, their velocity relative to the ground (A/C) is:<br><br>
+            v<sub>A/C</sub> = +0.5 + (+10) = <strong>10.5 m/s upward</strong> 🚀<br><br>
+            In the world's tallest building, even a tiny jump gives you an impressive absolute velocity!</div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE CALCULATOR -->
+        <div class="calc">
+          <h4>⚡ Interactive Velocity Calculator — Try It!</h4>
+          <div class="calc-row">
+            <div class="ci">
+              <div class="vl">v<sub>A/B</sub></div>
+              <label>Velocity of A relative to B (m/s)</label>
+              <input type="range" id="vab" min="-20" max="20" value="3" oninput="upCalc()">
+              <div class="vnum"><span id="vab-d">+3</span> m/s</div>
+            </div>
+            <div class="ci">
+              <div class="vl">v<sub>B/C</sub></div>
+              <label>Velocity of B relative to C — ground (m/s)</label>
+              <input type="range" id="vbc" min="-20" max="20" value="10" oninput="upCalc()">
+              <div class="vnum"><span id="vbc-d">+10</span> m/s</div>
+            </div>
+          </div>
+          <div class="calc-result">
+            <div class="rl">v<sub>A/C</sub> = v<sub>A/B</sub> + v<sub>B/C</sub></div>
+            <div class="rv" id="vac-r">+13 m/s</div>
+            <div class="rf" id="vac-f">= (+3) + (+10) = +13 m/s</div>
+          </div>
+          <canvas id="c4" height="70" style="margin-top:1rem;border-radius:8px"></canvas>
+        </div>
+
+        <div class="eg">
+          <strong>📐 Worked Example — Dubai Metro (Full Solution)</strong>
+          A student (A) walks at <strong>2 m/s west</strong> inside a Dubai Metro train (B) travelling at <strong>15 m/s east</strong> relative to the ground (C).<br><br>
+          Let east = positive (+):<br>
+          &nbsp;v<sub>A/B</sub> = <strong>−2 m/s</strong> &nbsp;(west is negative)<br>
+          &nbsp;v<sub>B/C</sub> = <strong>+15 m/s</strong> &nbsp;(east is positive)<br>
+          &nbsp;v<sub>A/C</sub> = (−2) + (+15) = <strong>+13 m/s east</strong> ✓
+        </div>
+        <div class="uae-fact">
+          <div class="fact-icon">🚄</div>
+          <div>
+            <div class="fact-lbl">🇦🇪 UAE Fact — Hyperloop Abu Dhabi–Dubai</div>
+            <div class="fact-txt">The UAE's planned <strong>Hyperloop</strong> between Abu Dhabi and Dubai aims to reach over <strong>1,000 km/h</strong>. If two pods travel toward each other at this speed, their relative velocity would be about <strong>2,000 km/h</strong> — nearly 3× the speed of sound! Precise relative velocity calculations using v<sub>A/C</sub> = v<sub>A/B</sub> + v<sub>B/C</sub> are essential for the safety systems of these cutting-edge UAE transport projects.</div>
+          </div>
+        </div>
+
+        <!-- QUIZ 4 -->
+        <div class="quiz-sec">
+          <div class="quiz-ttl">✏️ Concept Check — Calculating Relative Velocity</div>
+          <div class="qcard" id="q4_1">
+            <div class="qnum">Question 1 of 4</div>
+            <div class="qtxt">A person (A) walks at <strong>4 m/s east</strong> on the deck of a boat (B) sailing at <strong>6 m/s east</strong> relative to the shore (C). Using v<sub>A/C</sub> = v<sub>A/B</sub> + v<sub>B/C</sub>, what is the person's velocity relative to the shore?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(4,1,'A')"><div class="ol">A</div>2 m/s east</div>
+              <div class="opt" onclick="ans(4,1,'B')"><div class="ol">B</div>6 m/s east</div>
+              <div class="opt" onclick="ans(4,1,'C')"><div class="ol">C</div>10 m/s east</div>
+              <div class="opt" onclick="ans(4,1,'D')"><div class="ol">D</div>4 m/s east</div>
+            </div>
+            <div class="fb" id="f4_1"></div>
+          </div>
+          <div class="qcard" id="q4_2">
+            <div class="qnum">Question 2 of 4</div>
+            <div class="qtxt">A Dubai Metro train (B) travels at <strong>20 m/s east</strong> relative to the ground (C). A student (A) walks at <strong>3 m/s west</strong> relative to the train. Taking east as positive (+), what is the student's velocity relative to the ground?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(4,2,'A')"><div class="ol">A</div>+23 m/s east (v<sub>A/B</sub> = +3, v<sub>B/C</sub> = +20)</div>
+              <div class="opt" onclick="ans(4,2,'B')"><div class="ol">B</div>+17 m/s east (v<sub>A/B</sub> = −3, v<sub>B/C</sub> = +20)</div>
+              <div class="opt" onclick="ans(4,2,'C')"><div class="ol">C</div>−3 m/s west (just the walking speed)</div>
+              <div class="opt" onclick="ans(4,2,'D')"><div class="ol">D</div>+20 m/s east (just the train speed)</div>
+            </div>
+            <div class="fb" id="f4_2"></div>
+          </div>
+          <div class="qcard" id="q4_3">
+            <div class="qnum">Question 3 of 4</div>
+            <div class="qtxt">A boat (A) moves at <strong>8 m/s east</strong> relative to river water (B). The river (B) flows at <strong>3 m/s west</strong> relative to the ground (C). Taking east as positive, what is the boat's velocity relative to the ground?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(4,3,'A')"><div class="ol">A</div>+11 m/s east (8 + 3)</div>
+              <div class="opt" onclick="ans(4,3,'B')"><div class="ol">B</div>+8 m/s east (just the boat speed)</div>
+              <div class="opt" onclick="ans(4,3,'C')"><div class="ol">C</div>+5 m/s east (8 + (−3))</div>
+              <div class="opt" onclick="ans(4,3,'D')"><div class="ol">D</div>−3 m/s west (just the river speed)</div>
+            </div>
+            <div class="fb" id="f4_3"></div>
+          </div>
+          <div class="qcard" id="q4_4">
+            <div class="qnum">Question 4 of 4</div>
+            <div class="qtxt">From the formula v<sub>A/C</sub> = v<sub>A/B</sub> + v<sub>B/C</sub>, which rearrangement correctly gives v<sub>A/B</sub>?</div>
+            <div class="opts">
+              <div class="opt" onclick="ans(4,4,'A')"><div class="ol">A</div>v<sub>A/B</sub> = v<sub>A/C</sub> + v<sub>B/C</sub></div>
+              <div class="opt" onclick="ans(4,4,'B')"><div class="ol">B</div>v<sub>A/B</sub> = v<sub>A/C</sub> − v<sub>B/C</sub></div>
+              <div class="opt" onclick="ans(4,4,'C')"><div class="ol">C</div>v<sub>A/B</sub> = v<sub>B/C</sub> − v<sub>A/C</sub></div>
+              <div class="opt" onclick="ans(4,4,'D')"><div class="ol">D</div>v<sub>A/B</sub> = v<sub>A/C</sub> × v<sub>B/C</sub></div>
+            </div>
+            <div class="fb" id="f4_4"></div>
+          </div>
+          <div class="sec-score" id="ss4"><div>Section 4 Score</div><div class="sv" id="sv4">— / 4</div></div>
+          <button class="btn-next" id="nx4" onclick="finish()">Complete Lesson 🎉</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ COMPLETION ══ -->
+    <div id="completion" style="display:none">
+      <div class="comp-icon">🏆</div>
+      <h2 class="comp-h">Lesson Complete!</h2>
+      <p style="color:var(--text2);margin-top:.3rem">Excellent work! You've mastered Relative Velocity.</p>
+      <div class="final-card">
+        <div style="font-size:.88rem;opacity:.65;margin-bottom:.3rem">Your Final Score</div>
+        <div class="fb-big" id="final-big">0</div>
+        <div style="font-size:.9rem;opacity:.7">out of 13 questions</div>
+      </div>
+      <div class="sbreak">
+        <div class="si"><div class="si-lbl">Sec 1 — Frame of Reference</div><div class="si-v" id="fs1">—</div></div>
+        <div class="si"><div class="si-lbl">Sec 2 — Velocity in Frames</div><div class="si-v" id="fs2">—</div></div>
+        <div class="si"><div class="si-lbl">Sec 3 — Relative Velocity</div><div class="si-v" id="fs3">—</div></div>
+        <div class="si"><div class="si-lbl">Sec 4 — Calculations</div><div class="si-v" id="fs4">—</div></div>
+      </div>
+    </div>
+
+  </div><!-- /wrap -->
+</div><!-- /lesson -->
+
+<!-- Teacher Button -->
+<button id="t-btn" onclick="openTModal()">🎓 Teacher Dashboard</button>
+
+<!-- Teacher Password Modal -->
+<div id="t-modal-bg">
+  <div class="t-modal">
+    <button class="m-close" onclick="closeTModal()">✕</button>
+    <h2>Teacher Access</h2>
+    <p>Enter the teacher password to open the real-time student dashboard.</p>
+    <input type="password" id="t-pwd" placeholder="Enter password…" onkeydown="if(event.key==='Enter')chkPwd()">
+    <div class="t-pwd-err" id="pwd-err">❌ Incorrect password. Please try again.</div>
+    <button class="btn-access" onclick="chkPwd()">Open Dashboard</button>
+  </div>
+</div>
+
+<!-- Teacher Dashboard -->
+<div id="dash">
+  <div class="dash-hd">
+    <div>
+      <h1>📊 Teacher Dashboard — <span>Relative Velocity</span></h1>
+      <p>Real-time student progress · Auto-syncing with Firebase</p>
+    </div>
+    <button class="btn-dash-close" onclick="closeDash()">✕ Close</button>
+  </div>
+  <div class="dash-body">
+    <div class="stats-row">
+      <div class="stat-c"><div class="sl">Total Students</div><div class="sv2" id="st-tot">0</div></div>
+      <div class="stat-c"><div class="sl">Completed</div><div class="sv2" id="st-done">0</div></div>
+      <div class="stat-c"><div class="sl">In Progress</div><div class="sv2" id="st-ip">0</div></div>
+      <div class="stat-c"><div class="sl">Avg Score / 13</div><div class="sv2" id="st-avg">—</div></div>
+    </div>
+    <div class="t-tbl">
+      <div class="tbl-hd">
+        <h3>Student Records</h3>
+        <span class="live-dot">LIVE</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Name</th><th>Class</th><th>Started At</th>
+              <th>Sections Done</th><th>Progress</th>
+              <th>Total Score</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th>
+              <th>Status</th><th>Delete</th>
+            </tr>
+          </thead>
+          <tbody id="t-body">
+            <tr class="empty-row"><td colspan="13">⏳ Loading student data…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   FIREBASE CONFIG — Replace with your values
+   Firebase Console → Project Settings → Your Apps → Web App
+   ═══════════════════════════════════════════ */
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyAxXGC4xcsdCOwW4US0qGELKuh66yuQ19Q",
+  authDomain:        "lenses-7f17f.firebaseapp.com",
+  databaseURL:       "https://lenses-7f17f-default-rtdb.firebaseio.com",
+  projectId:         "lenses-7f17f",
+  storageBucket:     "lenses-7f17f.firebasestorage.app",
+  messagingSenderId: "212269578632",
+  appId:             "1:212269578632:web:453fc552e1c380f05ea23d"
+};
+const TEACHER_PWD = "Physics@2026"; // ← Change this!
+
+/* ─── Firebase Init ─── */
+let db = null, sRef = null;
+try {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db   = firebase.database();
+  sRef = db.ref('relativeVelocity/students');
+} catch(e){ console.warn('Firebase offline:', e.message); }
+
+/* ─── State ─── */
+let sKey = null, sName = '', sClass = '';
+let curSec = 1, totScore = 0;
+const secTotals = {1:3, 2:3, 3:3, 4:4};
+const secScores  = {1:null, 2:null, 3:null, 4:null};
+const answered   = {1:{}, 2:{}, 3:{}, 4:{}};
+
+const CORRECT = {
+  1:{1:'B', 2:'C', 3:'D'},
+  2:{1:'C', 2:'C', 3:'C'},
+  3:{1:'B', 2:'C', 3:'D'},
+  4:{1:'C', 2:'B', 3:'C', 4:'B'}
+};
+const EXPLAIN = {
+  1:{
+    1:{ok:'✅ Correct! A frame of reference is the coordinate system (with origin) from which an observer measures positions and describes motion.',
+       ng:'❌ Incorrect. The correct answer is B. A frame of reference is a coordinate system attached to an observer — not a speed or direction.'},
+    2:{ok:'✅ Correct! Since you are seated and not walking, you travel at the full train speed — 90 km/h east — relative to the stationary platform observer.',
+       ng:'❌ Incorrect. The correct answer is C. From the platform frame, you travel at the same velocity as the train: 90 km/h east.'},
+    3:{ok:'✅ Correct! A GPS satellite orbits at ~7,000 km/h. In its reference frame, everything on Earth\'s surface is hurtling through space — including the stationary-looking book!',
+       ng:'❌ Incorrect. The correct answer is D. A satellite orbits at ~7,000 km/h. In its reference frame, the "stationary" book on the desk appears to be moving very fast.'}
+  },
+  2:{
+    1:{ok:'✅ Correct! v(person/ground) = v(person/plane) + v(plane/ground) = 3 + 250 = 253 m/s east.',
+       ng:'❌ Incorrect. The correct answer is C. The person\'s velocity relative to the ground = walking speed + aircraft speed = 3 + 250 = 253 m/s east.'},
+    2:{ok:'✅ Correct! The dhow moves at 8 m/s relative to water, and the water moves at 2 m/s relative to ground. Total = 8 + 2 = 10 m/s east.',
+       ng:'❌ Incorrect. The correct answer is C. The dhow moves at 8 m/s relative to water moving at 2 m/s east. Total relative to ground = 10 m/s east.'},
+    3:{ok:'✅ Correct! In her own reference frame (the train), the student is not moving — her velocity is 0 km/h relative to the train.',
+       ng:'❌ Incorrect. The correct answer is C. In her own reference frame (the train), she is stationary — 0 km/h. The 75 km/h is only seen from the ground frame.'}
+  },
+  3:{
+    1:{ok:'✅ Correct! Relative velocity is defined as the velocity of one object measured from the reference frame of another moving object.',
+       ng:'❌ Incorrect. The correct answer is B. Relative velocity is the velocity of one object as seen from the reference frame of another — not a sum or average.'},
+    2:{ok:'✅ Correct! Both planes travel the same direction, so v(X/Y) = 850 − 820 = 30 km/h in the direction of travel.',
+       ng:'❌ Incorrect. The correct answer is C. Same direction: subtract. v(X/Y) = 850 − 820 = 30 km/h. They drift apart slowly.'},
+    3:{ok:'✅ Correct! Opposite directions: relative velocity magnitudes add. 120 + 100 = 220 km/h — they approach each other very rapidly!',
+       ng:'❌ Incorrect. The correct answer is D. When objects move toward each other (opposite directions), their relative speed = sum = 120 + 100 = 220 km/h.'}
+  },
+  4:{
+    1:{ok:'✅ Correct! v(A/C) = v(A/B) + v(B/C) = 4 + 6 = 10 m/s east.',
+       ng:'❌ Incorrect. The correct answer is C. v(A/C) = v(A/B) + v(B/C) = 4 + 6 = 10 m/s east. Both velocities are in the same direction, so they add.'},
+    2:{ok:'✅ Correct! v(A/B) = −3 m/s (west = negative). v(B/C) = +20 m/s. v(A/C) = −3 + 20 = +17 m/s east.',
+       ng:'❌ Incorrect. The correct answer is B. Walking west = −3 m/s. Train east = +20 m/s. v(A/C) = −3 + 20 = +17 m/s east.'},
+    3:{ok:'✅ Correct! River flows west = −3 m/s. Boat east = +8 m/s. v(A/C) = +8 + (−3) = +5 m/s east.',
+       ng:'❌ Incorrect. The correct answer is C. River west = −3 m/s, boat east = +8 m/s. v(A/C) = 8 + (−3) = +5 m/s east. The current opposes the boat.'},
+    4:{ok:'✅ Correct! Rearranging v(A/C) = v(A/B) + v(B/C): subtract v(B/C) from both sides → v(A/B) = v(A/C) − v(B/C).',
+       ng:'❌ Incorrect. The correct answer is B. Starting with v(A/C) = v(A/B) + v(B/C), subtract v(B/C) from both sides to get v(A/B) = v(A/C) − v(B/C).'}
+  }
+};
+
+/* ═══════════════ ENTRY ═══════════════ */
+function startLesson() {
+  const n = document.getElementById('sname').value.trim();
+  const c = document.getElementById('sclass').value;
+  let ok = true;
+  document.getElementById('err-name').style.display = n ? 'none' : 'block'; if(!n) ok=false;
+  document.getElementById('err-class').style.display = c ? 'none' : 'block'; if(!c) ok=false;
+  if(!ok) return;
+  sName = n; sClass = c;
+  document.getElementById('d-name').textContent = sName;
+  document.getElementById('d-class').textContent = sClass;
+  document.getElementById('entry').style.display = 'none';
+  document.getElementById('lesson').style.display = 'block';
+  updatePills(1);
+  initAnims();
+  upCalc();
+  saveToFirebase();
+}
+
+/* ═══════════════ FIREBASE ═══════════════ */
+function saveToFirebase(extra={}) {
+  if(!sRef) return;
+  const data = {
+    name: sName, class: sClass,
+    startedAt: sKey ? undefined : new Date().toLocaleString('en-AE',{timeZone:'Asia/Dubai'}),
+    currentSection: curSec,
+    totalScore: totScore,
+    secScores: {...secScores},
+    sectionsCompleted: Object.values(secScores).filter(v=>v!==null).length,
+    completed: Object.values(secScores).filter(v=>v!==null).length === 4,
+    lastUpdated: new Date().toLocaleString('en-AE',{timeZone:'Asia/Dubai'}),
+    ...extra
+  };
+  if(!sKey) {
+    const ref = sRef.push();
+    sKey = ref.key;
+    ref.set({...data, startedAt: new Date().toLocaleString('en-AE',{timeZone:'Asia/Dubai'})});
+  } else {
+    delete data.startedAt;
+    sRef.child(sKey).update(data);
+  }
+}
+
+/* ═══════════════ QUIZ LOGIC ═══════════════ */
+function ans(sec, q, choice) {
+  if(answered[sec][q]) return;
+  answered[sec][q] = choice;
+  const correct = CORRECT[sec][q];
+  const isOk = choice === correct;
+  if(isOk) { totScore++; secScores[sec] = (secScores[sec]||0)+1; }
+  else { if(secScores[sec]===null) secScores[sec]=0; }
+  document.getElementById('tot-score').textContent = totScore;
+
+  // style options
+  const card = document.getElementById('q'+sec+'_'+q);
+  const opts = card.querySelectorAll('.opt');
+  opts.forEach(o => {
+    o.classList.add('dis');
+    const lbl = o.querySelector('.ol').textContent.trim();
+    if(lbl === correct) o.classList.add('c');
+    else if(lbl === choice && !isOk) o.classList.add('w');
+  });
+  card.classList.add(isOk?'ok':'ng');
+  const fb = document.getElementById('f'+sec+'_'+q);
+  fb.textContent = EXPLAIN[sec][q][isOk?'ok':'ng'];
+  fb.className = 'fb show '+(isOk?'ok':'ng');
+
+  // check if all questions in section answered
+  const qsInSec = Object.keys(CORRECT[sec]).length;
+  if(Object.keys(answered[sec]).length === qsInSec) finishSec(sec);
+}
+
+function finishSec(sec) {
+  const sc = secScores[sec] || 0;
+  const tot = secTotals[sec];
+  const ss = document.getElementById('ss'+sec);
+  ss.querySelector('.sv').textContent = sc+' / '+tot;
+  ss.classList.add('show');
+  const nx = document.getElementById('nx'+sec);
+  nx.classList.add('show');
+  updatePills(sec, true);
+  saveToFirebase();
+}
+
+function nextSec(n) {
+  curSec = n;
+  document.getElementById('s'+n).style.display = 'block';
+  setTimeout(()=>document.getElementById('s'+n).scrollIntoView({behavior:'smooth',block:'start'}),100);
+  updatePills(n);
+  saveToFirebase();
+}
+
+function finish() {
+  curSec = 5;
+  updatePills(4, true);
+  document.getElementById('final-big').textContent = totScore;
+  for(let i=1;i<=4;i++) document.getElementById('fs'+i).textContent = (secScores[i]||0)+' / '+secTotals[i];
+  document.getElementById('completion').style.display = 'block';
+  setTimeout(()=>document.getElementById('completion').scrollIntoView({behavior:'smooth'}),100);
+  saveToFirebase({completed:true});
+}
+
+function updatePills(active, markDone=false) {
+  for(let i=1;i<=4;i++){
+    const p = document.getElementById('p'+i);
+    p.className = 'pill';
+    if(markDone && i<=active) p.classList.add('done');
+    else if(i<active) p.classList.add('done');
+    else if(i===active && !markDone) p.classList.add('active');
+  }
+}
+
+/* ═══════════════ ANIMATIONS ═══════════════ */
+let frame1 = 'ground', walkSpeed = 2, mode3 = 'same';
+let animId1, animId2, animId3, animId4;
+let tx1=100, tx2=100, tx3a=60, tx3b=640, pax=250;
+let vabV=3, vbcV=10;
+
+function initAnims() {
+  // C1
+  const c1 = document.getElementById('c1');
+  c1.width = c1.offsetWidth||840; c1.height=190;
+  animLoop1(c1.getContext('2d'), c1.width);
+  // C2
+  const c2 = document.getElementById('c2');
+  c2.width = c2.offsetWidth||840; c2.height=190;
+  animLoop2(c2.getContext('2d'), c2.width);
+  // C3
+  const c3 = document.getElementById('c3');
+  c3.width = c3.offsetWidth||840; c3.height=190;
+  animLoop3(c3.getContext('2d'), c3.width);
+  // C4
+  const c4 = document.getElementById('c4');
+  c4.width = c4.offsetWidth||840; c4.height=70;
+  drawVectorDiagram(c4.getContext('2d'), c4.width);
+}
+
+/* ── Anim 1: Ground vs Train frame ── */
+function setFrame1(f){
+  frame1=f;
+  document.getElementById('b-gnd').className = 'btn-a'+(f==='ground'?' on':'');
+  document.getElementById('b-trn').className = 'btn-a'+(f==='train'?' on':'');
+}
+function animLoop1(ctx, W){
+  const H=190, tw=90, th=45, speed=1.8;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // sky/ground
+    ctx.fillStyle='#EEF4FF'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#C8D8FF'; ctx.fillRect(0,H-40,W,40);
+    // road markings
+    ctx.strokeStyle='#fff'; ctx.setLineDash([20,15]); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(0,H-20); ctx.lineTo(W,H-20); ctx.stroke();
+    ctx.setLineDash([]);
+    // track
+    ctx.strokeStyle='#A0B0D0'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(0,H-42); ctx.lineTo(W,H-42); ctx.stroke();
+    // train
+    ctx.fillStyle='#1B4190'; ctx.beginPath();
+    ctx.roundRect(tx1,H-42-th,tw,th,6); ctx.fill();
+    ctx.fillStyle='#E4C060'; ctx.fillRect(tx1+tw-10,H-42-th+8,8,th-16);
+    ctx.fillStyle='#fff'; ctx.font='10px Sora,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('Metro',tx1+tw/2,H-42-th/2+4);
+    // passenger dot inside train
+    ctx.fillStyle='#ff6b6b';
+    ctx.beginPath(); ctx.arc(tx1+28,H-42-th/2,7,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='8px sans-serif'; ctx.fillText('👤',tx1+24,H-42-th/2+3);
+    // label
+    ctx.fillStyle='#1B4190'; ctx.font='bold 11px Sora,sans-serif'; ctx.textAlign='left';
+    if(frame1==='ground'){
+      ctx.fillText('Ground frame: passenger moves at 90 km/h →',10,20);
+      const spd = 2.5;
+      tx1 = (tx1+spd) % (W+tw+20) - tw - 20;
+      if(tx1 > W) tx1 = -tw-20;
+    } else {
+      ctx.fillText('Train frame: passenger is STATIONARY (0 km/h)',10,20);
+      tx1 = W/2 - tw/2;
+    }
+    // platform person
+    if(frame1==='ground'){
+      ctx.font='16px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('🧍',W-40,H-40);
+      ctx.fillStyle='#555'; ctx.font='9px Sora'; ctx.fillText('Platform',W-40,H-28);
+    } else {
+      ctx.font='16px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('🏃',60,H-40);
+      ctx.fillStyle='var(--err)'; ctx.font='9px Sora,sans-serif'; ctx.fillText('Platform moves!',60,H-28);
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ── Anim 2: Passenger walking speed ── */
+function upWalk(){
+  walkSpeed = parseFloat(document.getElementById('ws').value);
+  document.getElementById('wd').textContent = (walkSpeed>=0?'+':'')+walkSpeed+' m/s';
+}
+function animLoop2(ctx, W){
+  const H=190, tw=180, th=50, trainSpeed=15;
+  let tx=W/2-tw/2, px=tw/2;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#EEF4FF'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#C8D8FF'; ctx.fillRect(0,H-35,W,35);
+    // track
+    ctx.strokeStyle='#A0B0D0'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(0,H-37); ctx.lineTo(W,H-37); ctx.stroke();
+    // train body
+    ctx.fillStyle='#1B4190'; ctx.beginPath();
+    ctx.roundRect(tx,H-37-th,tw,th,8); ctx.fill();
+    // windows
+    for(let i=0;i<3;i++){
+      ctx.fillStyle='rgba(255,255,255,.25)';
+      ctx.fillRect(tx+20+i*50,H-37-th+10,30,th-20);
+    }
+    // passenger in train
+    const wsp = walkSpeed*0.6;
+    px = px + wsp;
+    if(px > tw-20) px=20;
+    if(px < 20) px=tw-20;
+    ctx.fillStyle='#E4C060'; ctx.font='18px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('🧍',tx+px,H-37-th/2+6);
+
+    // ground speed label
+    const gndSpd = trainSpeed + walkSpeed;
+    ctx.fillStyle='#1B4190'; ctx.font='bold 11px Sora,sans-serif'; ctx.textAlign='left';
+    ctx.fillText('Ground: passenger velocity = '+(gndSpd>=0?'+':'')+gndSpd+' m/s',10,20);
+    ctx.fillStyle='#16A34A'; ctx.font='bold 11px Sora,sans-serif';
+    ctx.fillText('Train frame: passenger velocity = '+(walkSpeed>=0?'+':'')+walkSpeed+' m/s',10,38);
+
+    // speed arrows
+    const midY = H-37-th/2;
+    const cx = W-80;
+    ctx.strokeStyle='#E4C060'; ctx.lineWidth=2; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(cx,midY); ctx.lineTo(cx+gndSpd*2,midY); ctx.stroke();
+    ctx.setLineDash([]);
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ── Anim 3: Relative velocity modes ── */
+function setMode3(m){
+  mode3=m;
+  ['b-sm','b-op','b-ct'].forEach(id=>document.getElementById(id).className='btn-a');
+  const map={same:'b-sm',opp:'b-op',catch:'b-ct'};
+  document.getElementById(map[m]).className='btn-a on';
+  tx3a=60; tx3b=640;
+}
+function animLoop3(ctx, W){
+  const H=190, cw=70, ch=28;
+  tx3a=60; tx3b=640;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#EEF4FF'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#C8D8FF'; ctx.fillRect(0,H-40,W,40);
+    ctx.strokeStyle='#A0B0D0'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(0,H-42); ctx.lineTo(W,H-42); ctx.stroke();
+
+    let sA,sB,relV,label;
+    if(mode3==='same'){sA=1.5;sB=1.0;relV=0.5;label='Same direction: rel. v = 30 km/h (slow drift)'}
+    else if(mode3==='opp'){sA=1.2;sB=-1.2;relV=2.4;label='Opposite: rel. v = 1800 km/h (rapid approach)'}
+    else{sA=2.0;sB=0.6;relV=1.4;label='One faster: rel. v = 40 km/h (slowly catching up)'}
+
+    tx3a=(tx3a+sA);
+    if(tx3a>W+cw) tx3a=-cw;
+    if(mode3==='opp'){
+      tx3b=(tx3b+sB);
+      if(tx3b<-cw) tx3b=W+cw;
+    } else {
+      tx3b=(tx3b+sB);
+      if(tx3b>W+cw) tx3b=-cw;
+    }
+
+    // Car A (navy)
+    ctx.fillStyle='#1B4190'; ctx.beginPath();
+    ctx.roundRect(tx3a,H-42-ch,cw,ch,5); ctx.fill();
+    ctx.fillStyle='#E4C060'; ctx.font='bold 9px Sora,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('A',tx3a+cw/2,H-42-ch/2+4);
+    // Car B (gold)
+    ctx.fillStyle='#C8A040'; ctx.beginPath();
+    ctx.roundRect(tx3b,H-42-ch,cw,ch,5); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 9px Sora,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('B',tx3b+cw/2,H-42-ch/2+4);
+
+    ctx.fillStyle='#1B4190'; ctx.font='bold 11px Sora,sans-serif'; ctx.textAlign='left';
+    ctx.fillText(label,10,22);
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ── Calc + Anim 4 ── */
+function upCalc(){
+  vabV = parseInt(document.getElementById('vab').value);
+  vbcV = parseInt(document.getElementById('vbc').value);
+  const result = vabV + vbcV;
+  document.getElementById('vab-d').textContent = (vabV>=0?'+':'')+vabV;
+  document.getElementById('vbc-d').textContent = (vbcV>=0?'+':'')+vbcV;
+  document.getElementById('vac-r').textContent = (result>=0?'+':'')+result+' m/s';
+  document.getElementById('vac-f').textContent =
+    '= ('+(vabV>=0?'+':'')+vabV+') + ('+(vbcV>=0?'+':'')+vbcV+') = '+(result>=0?'+':'')+result+' m/s';
+  const c4 = document.getElementById('c4');
+  if(c4) drawVectorDiagram(c4.getContext('2d'), c4.width||840);
+}
+
+function drawVectorDiagram(ctx, W){
+  const H=70, scale=8, cx=W/2, base=H-14;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#071E42'; ctx.fillRect(0,0,W,H);
+  // axes
+  ctx.strokeStyle='rgba(255,255,255,.2)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(20,base); ctx.lineTo(W-20,base); ctx.stroke();
+  // origin
+  ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='10px Sora,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('0',cx,base+12);
+  ctx.beginPath(); ctx.arc(cx,base,3,0,Math.PI*2);
+  ctx.fillStyle='#fff'; ctx.fill();
+
+  const ab = vabV*scale, bc = vbcV*scale, ac = (vabV+vbcV)*scale;
+  // v_B/C arrow (blue)
+  drawArrow(ctx, cx, base-10, cx+bc, base-10, '#60A5FA', 'v_B/C');
+  // v_A/B arrow (gold)
+  drawArrow(ctx, cx+bc, base-22, cx+bc+ab, base-22, '#E4C060', 'v_A/B');
+  // result arrow (green)
+  drawArrow(ctx, cx, base+2, cx+ac, base+2, '#4ADE80', 'v_A/C');
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, lbl){
+  if(Math.abs(x2-x1)<1) return;
+  ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.fillStyle=color;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  const dir = x2>x1?1:-1;
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-dir*8,y2-4);
+  ctx.lineTo(x2-dir*8,y2+4);
+  ctx.closePath(); ctx.fill();
+}
+
+/* ═══════════════ TEACHER ═══════════════ */
+function openTModal(){
+  document.getElementById('t-modal-bg').classList.add('on');
+  setTimeout(()=>document.getElementById('t-pwd').focus(),100);
+}
+function closeTModal(){
+  document.getElementById('t-modal-bg').classList.remove('on');
+  document.getElementById('t-pwd').value='';
+  document.getElementById('pwd-err').style.display='none';
+}
+function chkPwd(){
+  if(document.getElementById('t-pwd').value === TEACHER_PWD){
+    closeTModal();
+    openDash();
+  } else {
+    document.getElementById('pwd-err').style.display='block';
+  }
+}
+let dashListener=null;
+function openDash(){
+  document.getElementById('dash').classList.add('on');
+  if(!sRef){ renderRows([]); return; }
+  if(dashListener) sRef.off('value', dashListener);
+  dashListener = sRef.on('value', snap=>{
+    const rows = [];
+    snap.forEach(c=>{ rows.push({key:c.key,...c.val()}); });
+    renderRows(rows);
+  });
+}
+function closeDash(){
+  document.getElementById('dash').classList.remove('on');
+  if(dashListener && sRef){ sRef.off('value', dashListener); dashListener=null; }
+}
+function renderRows(rows){
+  const tot = rows.length;
+  const done = rows.filter(r=>r.completed).length;
+  const ip = rows.filter(r=>!r.completed).length;
+  const avg = tot ? (rows.reduce((a,r)=>a+(r.totalScore||0),0)/tot).toFixed(1) : '—';
+  document.getElementById('st-tot').textContent=tot;
+  document.getElementById('st-done').textContent=done;
+  document.getElementById('st-ip').textContent=ip;
+  document.getElementById('st-avg').textContent=avg;
+
+  const tbody=document.getElementById('t-body');
+  if(!tot){ tbody.innerHTML='<tr class="empty-row"><td colspan="13">No students have started yet.</td></tr>'; return; }
+  tbody.innerHTML = rows.map((r,i)=>{
+    const sc=r.secScores||{};
+    const secsD=r.sectionsCompleted||0;
+    const prog=Math.round(secsD/4*100);
+    const st=r.completed?'<span class="badge-done">✅ Done</span>':'<span class="badge-ip">⏳ In Progress</span>';
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${r.name||'—'}</strong></td>
+      <td>${r.class||'—'}</td>
+      <td style="font-size:.78rem;color:var(--text3)">${r.startedAt||'—'}</td>
+      <td>${secsD} / 4</td>
+      <td><div class="prog-bar"><div class="prog-fill" style="width:${prog}%"></div></div><span style="font-size:.75rem;color:var(--text3);margin-left:.4rem">${prog}%</span></td>
+      <td><strong>${r.totalScore||0}</strong> / 13</td>
+      <td>${sc[1]!==null&&sc[1]!==undefined?sc[1]:'—'} /3</td>
+      <td>${sc[2]!==null&&sc[2]!==undefined?sc[2]:'—'} /3</td>
+      <td>${sc[3]!==null&&sc[3]!==undefined?sc[3]:'—'} /3</td>
+      <td>${sc[4]!==null&&sc[4]!==undefined?sc[4]:'—'} /4</td>
+      <td>${st}</td>
+      <td><button class="btn-del" onclick="delStudent('${r.key}')">🗑 Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+function delStudent(key){
+  if(!confirm('Delete this student record? This cannot be undone.')) return;
+  if(sRef) sRef.child(key).remove();
+}
+</script>
+</body>
+</html>
